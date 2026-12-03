@@ -7,22 +7,25 @@ The initial read-only audit inspected the project structure, frontend source, co
 - `npm run build`: passed after the frontend task-board phase.
 - `npm run lint`: passed after the frontend task-board phase.
 - `npm ls --depth=0`: dependencies are installed; React 19.3.1 and Vite 8.4.1 are present.
+- Backend dependencies installed in `backend/.venv`; FastAPI, SQLAlchemy, and Uvicorn are available there.
+- `backend/.venv/bin/python -m pytest -q`: 7 backend API tests passed.
 - Local browser interaction: task creation, edit, delete, and status movement were manually verified.
-- No automated test script or test files are present.
-- No Python backend, database configuration, migrations, or deployment/container configuration were found.
-- The project directory has no Git metadata, so Git-based change tracking is unavailable here.
+- Temporary SQLite API smoke check: CRUD, validation errors, missing IDs, and localhost CORS behavior passed.
+- No frontend test runner or frontend automated tests are present.
+- No PostgreSQL configuration, migrations, or deployment/container configuration were found.
 - Build and browser checks do not prove application security or production readiness.
 
 ## Current architecture
 
 - **Frontend:** JavaScript React single-page application, built and served by Vite.
 - **Entry point:** `src/main.jsx` mounts `App` into the HTML root under React `StrictMode`.
-- **Main view:** `src/App.jsx` owns local task state and renders the sidebar and three-column task board.
+- **Main view:** `src/App.jsx` owns local task state and renders the sidebar and three-column task board. The UI is not connected to the API.
 - **Components:** `NavItem` renders sidebar labels; `TaskCard` renders a task and its actions; `TaskForm` collects and validates task data.
 - **Shared task values:** `src/constants/taskOptions.js` centralizes statuses and priorities.
 - **Styling:** `src/App.css` and `src/index.css` provide app and global styles, including responsive board layout.
-- **Data:** Four sample tasks initialize React state. Changes are lost on reload; there is no persistence or API client.
-- **Backend:** None found. FastAPI and PostgreSQL are planned, not installed or implemented.
+- **Backend:** `backend/app/` contains a FastAPI task API using SQLAlchemy and SQLite. It exposes `GET`, `POST`, `PATCH`, and `DELETE /tasks`.
+- **Data:** Four sample tasks initialize React state; frontend changes reset on reload. API tasks persist in the local SQLite file, but the frontend does not yet read or write them.
+- **Database:** The current backend creates only a `tasks` table at startup. PostgreSQL and migrations remain planned.
 
 ## What currently works
 
@@ -34,41 +37,45 @@ The initial read-only audit inspected the project structure, frontend source, co
 - The layout stacks columns and sidebar content on narrow screens.
 - The prior white-screen compile issue was fixed by placing the JSX inside the `App` function.
 - Task strings are rendered as ordinary React text, rather than raw HTML.
+- The standalone backend validates task shape/status/priority, persists tasks in SQLite, and supports CRUD endpoints.
+- CORS allows localhost and 127.0.0.1 origins on any port without credentials.
 
 ## Missing functionality
 
 - Dashboard metrics for project/task totals, completed, pending, overdue, recent activity, and project progress.
 - Project creation/editing, persistent membership, and server-enforced project roles.
 - Workload management and contribution reports based on persistent activity.
-- Data persistence, backend API, PostgreSQL, migrations, server-side validation, and safe API error handling.
+- Frontend-to-backend integration and a PostgreSQL deployment path with migrations.
+- Projects, users, memberships, comments, activity history, and other tables.
 - Registration/login, password reset, session management, and server-enforced authorization.
-- Automated frontend/backend behavior tests and security tests; dependency/security scanning.
-- API error/loading states; no network operations exist yet.
+- Frontend automated tests, broader backend security tests, and dependency/security scanning.
+- Frontend API loading/error states; no network operations exist in React yet.
 - Production deployment configuration and operational monitoring.
 
 ## Known issues and cleanup opportunities
 
 - Sidebar items remain static paragraph labels. They do not navigate and are not keyboard-operable controls.
 - Task data is still seeded in `App`; local changes reset when the page reloads.
-- No automated tests exist, so build/lint checks cannot catch interaction regressions.
+- No frontend automated tests exist; backend tests currently cover the task API slice only.
 - The HTML title and description are set to TeamFlow but require review as product wording evolves.
-- No Git metadata is present in this project folder, limiting change history and review.
+- The backend task API has no authentication or authorization; callers with network access can manage all records.
+- SQLite tables are created with `create_all`; no migration or schema-upgrade workflow exists.
 
 ## Security concerns
 
-- There is no authentication or authorization. This client-only demo must not be treated as a protected multi-user system.
-- Client-side validation is for usability only and can be bypassed. All future API input must be validated on the server.
+- There is no authentication or authorization. The local API must not be exposed to untrusted networks or treated as a protected multi-user system.
+- CORS is not an authorization boundary; direct HTTP clients can bypass browser CORS enforcement.
+- Client-side validation is for usability only and can be bypassed. The API currently validates task fields but needs broader review as functionality grows.
 - Every project/task read and write must have server-side membership and role checks to prevent IDOR and privilege escalation.
 - Avoid raw HTML rendering for user-controlled task text.
-- No API, cookies, tokens, database credentials, or uploads currently exist. Their security controls must be designed before implementation.
-- No API security headers, CORS policy, rate limiting, audit logging, or dependency vulnerability checks are configured.
+- No cookies, tokens, project scoping, rate limits, security headers, audit logging, or dependency vulnerability checks are configured.
 - The current checks are not a security assessment. No OWASP ZAP, Bandit, or dedicated dependency scan has been run.
 
 ## Recommended implementation order
 
-1. **Complete frontend views:** add dashboard metrics, project selection and management, workload, activity, and contribution reporting; keep task and project components reusable and state consistent.
-2. **Stabilize frontend behavior:** add automated UI/component tests, accessible real navigation, and explicit error/loading/empty states where data fetching will occur.
-3. **Backend and persistence:** agree on the API and relational schema, then add FastAPI, PostgreSQL, migrations, validation, safe errors, and integration tests. Keep secrets in server-only environment configuration.
+1. **Integrate frontend and task API:** agree on API ownership, connect the React task state to `/tasks`, and add UI loading/error handling plus automated API/UI tests.
+2. **Complete frontend views:** add dashboard metrics, project selection and management, workload, activity, and contribution reporting.
+3. **Design multi-user data model:** add reviewed project/user/membership relationships and migrations; plan the PostgreSQL transition.
 4. **Authentication and authorization:** add modern password hashing, safe session design, server-side RBAC and ownership checks, rate limits, secure browser/API defaults, and security event logging.
 5. **Security verification and operations:** add local security tests, dependency scans, documented backup/deployment practices, and review findings without treating passing tests as proof of security.
 

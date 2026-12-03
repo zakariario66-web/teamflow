@@ -2,9 +2,9 @@
 
 ## Scope and trust boundaries
 
-The current scope is the React browser application with mock task data. There is no backend trust boundary yet: task state is entirely controlled by the local browser and is not authoritative or shared.
+The current scope includes a React browser application with mock task data and a local FastAPI task API backed by SQLite. The frontend is not connected to the API yet. The API has no authentication or authorization, so every caller who can reach it has the same full task access.
 
-The planned system adds a browser-to-FastAPI boundary and a FastAPI-to-PostgreSQL boundary. The browser must be treated as untrusted; only the backend can make access-control decisions.
+The planned system will add authenticated browser-to-FastAPI requests and eventually a FastAPI-to-PostgreSQL boundary. The browser must be treated as untrusted; only the backend can make access-control decisions.
 
 ## Assets
 
@@ -36,5 +36,5 @@ Assume all client input and client-side identity/role claims can be changed by t
 
 ## Current residual risk
 
-There is no authentication or authorization and task state is not persistent. The current mock application is suitable only as a local learning prototype with non-sensitive data. The defenses in the table are planned requirements, not implemented controls.
+The API currently stores tasks persistently in a local SQLite file but has no authentication or authorization. CORS restrictions do not stop direct non-browser clients and do not provide access control. Keep the API bound to loopback for local learning and use non-sensitive data. Project scoping, identities, and the defenses in the table remain planned requirements.
 

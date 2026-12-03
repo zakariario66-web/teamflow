@@ -41,7 +41,7 @@ Update the status, evidence, next task, and blockers at each integration checkpo
 ### 2. Backend Development
 
 - **Human owner:** TBD — assign a human owner.
-- **Progress:** Planned.
+- **Progress:** In progress.
 - **Responsibilities:**
   - Own FastAPI routes, application services, request/response validation, and backend error handling.
   - Implement REST behavior from the agreed API contract.
@@ -52,14 +52,18 @@ Update the status, evidence, next task, and blockers at each integration checkpo
   - Implement project/task endpoints and service logic.
   - Implement registration, login, logout, reset, and session behavior only after the security design is reviewed.
   - Add server-side membership/role checks for every protected project/task operation.
-- **Owned paths:** Proposed `backend/app/api/**`, `backend/app/services/**`, and backend configuration. The Database owner owns ORM model definitions and migrations; coordinate interface changes before editing those paths.
-- **Dependencies:** API contract agreed with Frontend and Documentation; schema and migrations from Database; security requirements and review from Cybersecurity.
+- **Completed work:**
+  - Added FastAPI `GET`, `POST`, `PATCH`, and `DELETE /tasks` endpoints backed by SQLAlchemy and SQLite.
+  - Added task request validation, local CORS, and backend setup/API documentation.
+  - Seven Pytest API tests and a temporary-database smoke check pass for CRUD, invalid input, not-found behavior, and CORS.
+- **Owned paths:** `backend/app/main.py`, `backend/app/schemas.py`, `backend/requirements.txt`, and backend configuration/docs. The Database owner owns `backend/app/database.py`, ORM model definitions, and migrations; coordinate interface changes before editing those paths.
+- **Dependencies:** API contract agreed with Frontend and Documentation; schema/migration decisions from Database; security requirements and review from Cybersecurity.
 - **Acceptance evidence:** OpenAPI output, API tests, authorization tests, reviewed error behavior, and a working local integration with the database.
 
 ### 3. Database Management
 
 - **Human owner:** TBD — assign a human owner.
-- **Progress:** Planned.
+- **Progress:** In progress.
 - **Responsibilities:**
   - Own PostgreSQL schema, data integrity, indexes, migrations, and local/test database setup.
   - Define relationships and deletion/retention behavior with Backend and Cybersecurity.
@@ -69,7 +73,9 @@ Update the status, evidence, next task, and blockers at each integration checkpo
   - Create initial migrations and test fixtures.
   - Define least-privilege database access and backup/restore expectations.
   - Test migrations against a disposable local database before integration.
-- **Owned paths:** Proposed `backend/app/models/**`, `backend/migrations/**`, and database-specific scripts/configuration. Backend must consume the agreed models and request schema; changes to model contracts require Database owner review.
+- **Completed work:**
+  - Added the initial SQLite `tasks` table with status/priority constraints and created-at/updated-at timestamps.
+- **Owned paths:** `backend/app/database.py`, `backend/app/models.py`, `backend/migrations/**`, and database-specific scripts/configuration. Backend must consume the agreed models and request schema; changes to model contracts require Database owner review.
 - **Dependencies:** Agreed product relationships and API requirements; coordination with Backend; security review of access and retention decisions.
 - **Acceptance evidence:** Clean database setup from documented instructions, migration up/down or rollback strategy, constraint tests, and verified test data isolation.
 
@@ -105,7 +111,7 @@ Update the status, evidence, next task, and blockers at each integration checkpo
 - **Completed work:**
   - Initial audit and `PROJECT_STATUS.md` created.
   - `README.md`, `ARCHITECTURE.md`, `API_DOCUMENTATION.md`, `SECURITY_TESTS.md`, and `LEARNING_LOG.md` describe current state and planned work.
-  - Frontend build and lint passed; local task interactions were manually verified. No automated test suite exists yet.
+  - Frontend build/lint and local task interactions were verified; backend API tests pass. Frontend automated tests are still missing.
 - **Tasks and deliverables:**
   - Add automated frontend tests and a reproducible backend test setup.
   - Add integration tests for the browser/API/database path and role boundaries.
@@ -133,7 +139,7 @@ Do not begin parallel edits to the same owned paths without agreeing who has fin
 | --- | --- | --- |
 | **I0 — Ownership and scope** | All five owners | Human owners assigned; MVP, roles, statuses, and progress tracking agreed. |
 | **I1 — Contracts and threat review** | Frontend, Backend, Database, Cybersecurity, Testing | API and schema draft reviewed; trust boundaries and security requirements recorded; no unresolved contract conflicts. |
-| **I2 — First vertical slice** | Frontend, Backend, Database, Testing | A task can be created/listed through the API and persisted in the test database; validation, authorization, and integration tests pass. |
+| **I2 — First vertical slice** | Frontend, Backend, Database, Testing | A task can be created/listed through the API and persisted in the test database; request validation and integration tests pass. Keep the unauthenticated service local-only until the security gate. |
 | **I3 — Security gate** | Backend, Database, Cybersecurity, Testing | Authentication/session and role rules reviewed; access-control and security test results recorded; residual risks documented. |
 | **I4 — Feature integration** | All five owners | Dashboard/projects/workload/report views use agreed contracts; responsive and error/empty states verified; regression suite passes. |
 | **I5 — Release readiness** | All five owners | Build, lint, automated tests, security checks, setup docs, backup plan, and human release approval are complete. |
@@ -144,9 +150,9 @@ At each checkpoint, update this table and the detailed workstream sections above
 
 | Workstream | Human owner | Status | Evidence / next action | Blocker |
 | --- | --- | --- | --- | --- |
-| Frontend Development | TBD | In progress | Kanban task CRUD and status movement manually verified; next: dashboard/project views and automated UI tests. | API contract not yet available. |
-| Backend Development | TBD | Planned | No backend exists; begin after contract and schema checkpoint. | No FastAPI app or approved auth/session design. |
-| Database Management | TBD | Planned | Proposed model documented; next: review and implement migrations. | No PostgreSQL setup or finalized schema. |
-| Cybersecurity | TBD | In progress | Initial security requirements and threat model documented; next: review concrete API/auth design. | Backend and authentication do not yet exist. |
-| Testing, Integration and Documentation | TBD | In progress | Baseline build/lint/browser checks recorded; docs created; next: automated test strategy and repeatable tests. | No test suite or CI configuration. |
+| Frontend Development | TBD | In progress | Kanban task CRUD and status movement manually verified; next: integrate `/tasks` after agreeing API ownership. | Frontend still uses local state only. |
+| Backend Development | TBD | In progress | Task CRUD API and temporary-database smoke checks complete; next: prepare reviewed service architecture before adding auth/projects. | No authentication or project scoping. |
+| Database Management | TBD | In progress | SQLite task table created; next: agree on migrations and multi-user schema. | No PostgreSQL setup or finalized project/user schema. |
+| Cybersecurity | TBD | In progress | Initial requirements documented; review unauthenticated API exposure and define controls before multi-user use. | No authentication, authorization, or rate limiting. |
+| Testing, Integration and Documentation | TBD | In progress | Backend API tests and baseline build/lint/browser checks recorded; next: frontend tests and CI. | No frontend test suite or CI configuration. |
 

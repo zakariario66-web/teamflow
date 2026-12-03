@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-TeamFlow is currently a client-side React single-page application built with Vite. `src/main.jsx` mounts `App` into the root element. `App` owns the in-memory task list and derives each Kanban column by filtering tasks by status.
+TeamFlow currently has a React/Vite client and a separate minimal FastAPI/SQLite task API. `src/main.jsx` mounts `App` into the root element. `App` still owns the frontend's in-memory task list and derives each Kanban column by filtering tasks by status; it does not call the API yet.
 
 Task interactions flow through component props:
 
@@ -11,7 +11,7 @@ Task interactions flow through component props:
 3. `TaskCard` displays a task and calls parent callbacks for edits, deletes, or status changes.
 4. React rerenders the affected cards and columns from the updated state.
 
-The UI does not call a backend. There is no persistence: refreshing the page restores the sample data.
+The backend exposes task CRUD endpoints and persists records in SQLite. The UI does not call those endpoints yet, so refreshing the frontend still restores its sample data.
 
 ## Current technology
 
@@ -19,25 +19,26 @@ The UI does not call a backend. There is no persistence: refreshing the page res
 - Vite development server and production bundler.
 - Oxlint for linting.
 - CSS without a UI framework.
-- No router, API client, backend, database, or test framework is present.
+- FastAPI, SQLAlchemy 2, and SQLite for the initial task-only backend.
+- No router, API client integration, authentication, authorization, or migrations are present. Pytest is used for backend API tests; no frontend test framework is set up.
 
-## Target architecture (planned)
+## Planned architecture
 
 ```text
-Browser (React)
+Browser (React; not connected yet)
     |
-    | HTTPS JSON API
+    | JSON API (local development)
     v
-FastAPI application
+FastAPI application (task endpoints; no authentication yet)
     |
-    | ORM/parameterized database operations
+    | SQLAlchemy
     v
-PostgreSQL
+SQLite (local development) → PostgreSQL (planned)
 ```
 
 The browser should own presentation state only. The API must own authentication, authorization, input validation, and authoritative project/task state. Database access should be private to the backend and use least-privilege credentials from environment configuration.
 
-Before backend work, settle on the task/project API contract and agree whether authentication should use a same-site cookie-backed session or another reviewed design. Do not put database credentials or long-lived secrets in Vite environment variables; frontend build variables are visible to users.
+Before connecting the frontend or expanding the backend, settle the project/task API contract and review authentication/session design. Do not put database credentials or long-lived secrets in Vite environment variables; frontend build variables are visible to users.
 
 ## Design boundaries
 

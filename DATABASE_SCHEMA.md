@@ -1,10 +1,27 @@
 # Database Schema
 
-## Status
+## Current SQLite slice
 
-PostgreSQL is planned but is not installed or configured in this repository. No migrations or database models currently exist. The design below is a starting point for the backend phase, not a deployed schema.
+The first backend slice implements one SQLAlchemy `tasks` table in SQLite. The default local database file is `backend/teamflow.db` when Uvicorn is launched from `backend/`. Set `TEAMFLOW_DATABASE_URL` to override the SQLite file path.
 
-## Proposed entities
+Implemented columns:
+
+- `id` — integer primary key.
+- `title` — required, up to 120 characters.
+- `description` — required text, defaults to an empty string.
+- `assigned_to` — required, up to 80 characters; exposed as `assignedTo` in API JSON.
+- `status` — required and constrained to `To Do`, `In Progress`, or `Done`.
+- `priority` — required and constrained to `Low`, `Medium`, or `High`.
+- `due_date` — nullable date; exposed as `dueDate` in API JSON.
+- `created_at`, `updated_at` — UTC timestamps managed by SQLAlchemy.
+
+Tables are created on application startup with SQLAlchemy metadata. Formal migrations are not set up yet. This initial table is deliberately standalone: it has no `project_id`, user foreign key, or assignee foreign key because project and user tables do not exist in this slice.
+
+SQLite is for local development only. PostgreSQL remains the planned persistent database for the later multi-user architecture.
+
+## Planned entities
+
+The following entities describe a future relational model and have **not** been implemented. Add them only after the backend/API design is reviewed.
 
 ### `users`
 
