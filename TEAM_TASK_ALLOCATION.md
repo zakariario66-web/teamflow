@@ -1,0 +1,152 @@
+# TeamFlow Team Task Allocation
+
+## Purpose and team responsibility
+
+This plan organizes TeamFlow work into five workstreams for a five-person human team. Owners are intentionally unassigned so the team can choose people based on interest and availability. Replace `TBD — assign a human owner` with each member's name.
+
+AI tools may help draft code, tests, and documentation, but they do not replace human ownership, review, product decisions, security judgment, test execution, or deployment approval. Each workstream owner is accountable for understanding and accepting their deliverables.
+
+## Progress key
+
+- **Done:** completed and verified for the stated scope.
+- **In progress:** work has started; remaining work is listed.
+- **Planned:** not started.
+- **Blocked:** cannot proceed; record the reason and the person responsible for resolving it.
+
+Update the status, evidence, next task, and blockers at each integration checkpoint. Do not mark work done based only on generated code; a human owner must review and verify it.
+
+## Workstreams
+
+### 1. Frontend Development
+
+- **Human owner:** TBD — assign a human owner.
+- **Progress:** In progress.
+- **Responsibilities:**
+  - Own React screens, components, client-side state, styling, accessibility, and responsive behavior.
+  - Coordinate task/project shapes and API needs with Backend and Database owners before integration.
+  - Keep client validation useful for users, while never treating it as authorization or trusted server validation.
+- **Completed work:**
+  - Implemented the current Kanban task board and local create/edit/delete/status flows.
+  - Added responsive layout, task form validation, and shared task status/priority values.
+  - Verified the local task interaction flow in a browser.
+- **Next tasks and deliverables:**
+  - Add dashboard, project selection/management, workload, activity, and contribution views.
+  - Replace static sidebar labels with accessible navigation when view structure is agreed.
+  - Integrate the API client after Backend publishes a versioned contract.
+  - Add loading/error states for API operations and preserve existing task workflows.
+- **Owned paths:** `src/**`, frontend-only package/config changes, and frontend assets. Coordinate any API contract edits with Backend and Documentation.
+- **Dependencies:** Product decisions for views; API contract and authentication/session decisions before connecting to the backend.
+- **Acceptance evidence:** Human review, responsive/accessibility checks, frontend tests, lint, and production build.
+
+### 2. Backend Development
+
+- **Human owner:** TBD — assign a human owner.
+- **Progress:** Planned.
+- **Responsibilities:**
+  - Own FastAPI routes, application services, request/response validation, and backend error handling.
+  - Implement REST behavior from the agreed API contract.
+  - Enforce authentication and authorization on the server in coordination with Cybersecurity.
+  - Keep secrets in server-side configuration; never put credentials in the Vite frontend.
+- **Tasks and deliverables:**
+  - Establish the backend app and local development configuration.
+  - Implement project/task endpoints and service logic.
+  - Implement registration, login, logout, reset, and session behavior only after the security design is reviewed.
+  - Add server-side membership/role checks for every protected project/task operation.
+- **Owned paths:** Proposed `backend/app/api/**`, `backend/app/services/**`, and backend configuration. The Database owner owns ORM model definitions and migrations; coordinate interface changes before editing those paths.
+- **Dependencies:** API contract agreed with Frontend and Documentation; schema and migrations from Database; security requirements and review from Cybersecurity.
+- **Acceptance evidence:** OpenAPI output, API tests, authorization tests, reviewed error behavior, and a working local integration with the database.
+
+### 3. Database Management
+
+- **Human owner:** TBD — assign a human owner.
+- **Progress:** Planned.
+- **Responsibilities:**
+  - Own PostgreSQL schema, data integrity, indexes, migrations, and local/test database setup.
+  - Define relationships and deletion/retention behavior with Backend and Cybersecurity.
+  - Ensure constraints support valid users, roles, projects, tasks, and activity records.
+- **Tasks and deliverables:**
+  - Review and finalize the proposed schema in `DATABASE_SCHEMA.md`.
+  - Create initial migrations and test fixtures.
+  - Define least-privilege database access and backup/restore expectations.
+  - Test migrations against a disposable local database before integration.
+- **Owned paths:** Proposed `backend/app/models/**`, `backend/migrations/**`, and database-specific scripts/configuration. Backend must consume the agreed models and request schema; changes to model contracts require Database owner review.
+- **Dependencies:** Agreed product relationships and API requirements; coordination with Backend; security review of access and retention decisions.
+- **Acceptance evidence:** Clean database setup from documented instructions, migration up/down or rollback strategy, constraint tests, and verified test data isolation.
+
+### 4. Cybersecurity
+
+- **Human owner:** TBD — assign a human owner.
+- **Progress:** In progress (requirements and threat-model documentation started; application controls are not yet implemented).
+- **Responsibilities:**
+  - Own threat analysis, security requirements, abuse-case review, and security sign-off recommendations.
+  - Review authentication, session, RBAC, IDOR, input-handling, CORS, CSRF, rate-limiting, logging, and secret-management designs.
+  - Work with Backend and Database owners to make security controls server-side and testable.
+  - Report residual risks honestly; do not describe the application as secure solely because a scan passes.
+- **Completed work:**
+  - Initial threat model and security overview document the current client-only limits and future requirements.
+- **Tasks and deliverables:**
+  - Review the authentication/session design before implementation.
+  - Define authorization rules by role and resource.
+  - Review secrets handling, security headers, CORS, rate limits, audit events, and database privilege.
+  - Define security test cases with Testing; review findings and remediation.
+- **Owned paths:** `SECURITY.md`, `THREAT_MODEL.md`, and security requirements. Backend source changes are implemented with the Backend owner; security test code is owned by Testing with Cybersecurity supplying cases and review.
+- **Dependencies:** Product roles and data classification; Backend and Database designs; Testing collaboration for reproducible checks.
+- **Acceptance evidence:** Reviewed threat model, documented decisions and residual risks, and human-reviewed test results for required security controls.
+
+### 5. Testing, Integration and Documentation
+
+- **Human owner:** TBD — assign a human owner.
+- **Progress:** In progress.
+- **Responsibilities:**
+  - Own test strategy, test-runner/CI integration, cross-workstream integration checks, and project-level documentation quality.
+  - Define what evidence is required before work is marked complete.
+  - Keep setup instructions and documented behavior consistent with the actual application.
+  - Coordinate security-specific tests with Cybersecurity; do not imply tests replace review.
+- **Completed work:**
+  - Initial audit and `PROJECT_STATUS.md` created.
+  - `README.md`, `ARCHITECTURE.md`, `API_DOCUMENTATION.md`, `SECURITY_TESTS.md`, and `LEARNING_LOG.md` describe current state and planned work.
+  - Frontend build and lint passed; local task interactions were manually verified. No automated test suite exists yet.
+- **Tasks and deliverables:**
+  - Add automated frontend tests and a reproducible backend test setup.
+  - Add integration tests for the browser/API/database path and role boundaries.
+  - Keep `PROJECT_STATUS.md`, `API_DOCUMENTATION.md`, `ARCHITECTURE.md`, and `LEARNING_LOG.md` current.
+  - Coordinate local-only OWASP ZAP, Bandit, and dependency scanning after the relevant systems exist.
+- **Owned paths:** `tests/**`, test/CI configuration, and project-level docs: `README.md`, `PROJECT_STATUS.md`, `ARCHITECTURE.md`, `API_DOCUMENTATION.md`, `SECURITY_TESTS.md`, and `LEARNING_LOG.md`. Other workstream owners provide technical content and review changes to their owned docs.
+- **Dependencies:** Testable frontend/backend/database behavior; stable API and schema contracts; security test requirements from Cybersecurity.
+- **Acceptance evidence:** Repeatable test commands, recorded actual results, reviewed integration checklist, and documentation checked against the running application.
+
+## Dependencies and suggested implementation order
+
+1. **Agree on product scope and ownership.** Assign human owners; confirm project roles, task statuses, project membership, and MVP boundaries. Testing records decisions.
+2. **Finish frontend requirements and API contract.** Frontend describes required workflows; Backend and Documentation agree on request/response shapes; Cybersecurity reviews trust boundaries.
+3. **Finalize data model.** Database owns schema and migrations; Backend verifies service requirements; Cybersecurity reviews privacy, authorization-relevant relationships, and retention.
+4. **Build a vertical slice.** Backend and Database implement one project/task flow with server-side authorization; Testing adds API and database tests; Frontend integrates only against the agreed contract.
+5. **Add remaining frontend and backend features.** Deliver dashboard, project, workload, and reporting flows with API support and automated tests.
+6. **Implement security controls.** Backend implements reviewed authentication/session and RBAC design; Database applies least privilege; Cybersecurity reviews; Testing verifies controls.
+7. **Stabilize and prepare release.** Run full tests and local scans, resolve findings, verify setup/backup instructions, and obtain human review and release approval.
+
+Do not begin parallel edits to the same owned paths without agreeing who has final responsibility for the change. API/schema contract changes require agreement from Frontend, Backend, Database, and Testing; security-sensitive changes also require Cybersecurity review.
+
+## Integration checkpoints
+
+| Checkpoint | Required participants | Exit criteria |
+| --- | --- | --- |
+| **I0 — Ownership and scope** | All five owners | Human owners assigned; MVP, roles, statuses, and progress tracking agreed. |
+| **I1 — Contracts and threat review** | Frontend, Backend, Database, Cybersecurity, Testing | API and schema draft reviewed; trust boundaries and security requirements recorded; no unresolved contract conflicts. |
+| **I2 — First vertical slice** | Frontend, Backend, Database, Testing | A task can be created/listed through the API and persisted in the test database; validation, authorization, and integration tests pass. |
+| **I3 — Security gate** | Backend, Database, Cybersecurity, Testing | Authentication/session and role rules reviewed; access-control and security test results recorded; residual risks documented. |
+| **I4 — Feature integration** | All five owners | Dashboard/projects/workload/report views use agreed contracts; responsive and error/empty states verified; regression suite passes. |
+| **I5 — Release readiness** | All five owners | Build, lint, automated tests, security checks, setup docs, backup plan, and human release approval are complete. |
+
+## Progress tracking
+
+At each checkpoint, update this table and the detailed workstream sections above. Record links to evidence or issue references when available.
+
+| Workstream | Human owner | Status | Evidence / next action | Blocker |
+| --- | --- | --- | --- | --- |
+| Frontend Development | TBD | In progress | Kanban task CRUD and status movement manually verified; next: dashboard/project views and automated UI tests. | API contract not yet available. |
+| Backend Development | TBD | Planned | No backend exists; begin after contract and schema checkpoint. | No FastAPI app or approved auth/session design. |
+| Database Management | TBD | Planned | Proposed model documented; next: review and implement migrations. | No PostgreSQL setup or finalized schema. |
+| Cybersecurity | TBD | In progress | Initial security requirements and threat model documented; next: review concrete API/auth design. | Backend and authentication do not yet exist. |
+| Testing, Integration and Documentation | TBD | In progress | Baseline build/lint/browser checks recorded; docs created; next: automated test strategy and repeatable tests. | No test suite or CI configuration. |
+
