@@ -10,6 +10,7 @@ The initial read-only audit inspected the project structure, frontend source, co
 - Backend dependencies installed in `backend/.venv`; FastAPI, SQLAlchemy, and Uvicorn are available there.
 - `backend/.venv/bin/python -m pytest -q`: 7 backend API tests passed.
 - Local browser interaction: task creation, edit, delete, and status movement were manually verified.
+- Frontend/backend end-to-end: created a task in the UI, refreshed, confirmed it loaded from temporary SQLite, and exercised update/delete.
 - Temporary SQLite API smoke check: CRUD, validation errors, missing IDs, and localhost CORS behavior passed.
 - No frontend test runner or frontend automated tests are present.
 - No PostgreSQL configuration, migrations, or deployment/container configuration were found.
@@ -19,12 +20,12 @@ The initial read-only audit inspected the project structure, frontend source, co
 
 - **Frontend:** JavaScript React single-page application, built and served by Vite.
 - **Entry point:** `src/main.jsx` mounts `App` into the HTML root under React `StrictMode`.
-- **Main view:** `src/App.jsx` owns local task state and renders the sidebar and three-column task board. The UI is not connected to the API.
+- **Main view:** `src/App.jsx` loads task state from the API, renders loading/error states, and renders the sidebar and three-column task board.
 - **Components:** `NavItem` renders sidebar labels; `TaskCard` renders a task and its actions; `TaskForm` collects and validates task data.
 - **Shared task values:** `src/constants/taskOptions.js` centralizes statuses and priorities.
 - **Styling:** `src/App.css` and `src/index.css` provide app and global styles, including responsive board layout.
 - **Backend:** `backend/app/` contains a FastAPI task API using SQLAlchemy and SQLite. It exposes `GET`, `POST`, `PATCH`, and `DELETE /tasks`.
-- **Data:** Four sample tasks initialize React state; frontend changes reset on reload. API tasks persist in the local SQLite file, but the frontend does not yet read or write them.
+- **Data:** Task state is loaded from the API. Successful create/update/delete operations are sent to the server; SQLite persistence survives page reloads.
 - **Database:** The current backend creates only a `tasks` table at startup. PostgreSQL and migrations remain planned.
 
 ## What currently works
@@ -39,17 +40,18 @@ The initial read-only audit inspected the project structure, frontend source, co
 - Task strings are rendered as ordinary React text, rather than raw HTML.
 - The standalone backend validates task shape/status/priority, persists tasks in SQLite, and supports CRUD endpoints.
 - CORS allows localhost and 127.0.0.1 origins on any port without credentials.
+- The frontend uses the task API for initial load and mutations; backend errors are surfaced, and failed initial loads offer retry rather than showing an empty board.
 
 ## Missing functionality
 
 - Dashboard metrics for project/task totals, completed, pending, overdue, recent activity, and project progress.
 - Project creation/editing, persistent membership, and server-enforced project roles.
 - Workload management and contribution reports based on persistent activity.
-- Frontend-to-backend integration and a PostgreSQL deployment path with migrations.
+- PostgreSQL deployment path with migrations.
 - Projects, users, memberships, comments, activity history, and other tables.
 - Registration/login, password reset, session management, and server-enforced authorization.
 - Frontend automated tests, broader backend security tests, and dependency/security scanning.
-- Frontend API loading/error states; no network operations exist in React yet.
+- Broader API error/recovery UX and automated frontend/API integration tests.
 - Production deployment configuration and operational monitoring.
 
 ## Known issues and cleanup opportunities
@@ -73,8 +75,8 @@ The initial read-only audit inspected the project structure, frontend source, co
 
 ## Recommended implementation order
 
-1. **Integrate frontend and task API:** agree on API ownership, connect the React task state to `/tasks`, and add UI loading/error handling plus automated API/UI tests.
-2. **Complete frontend views:** add dashboard metrics, project selection and management, workload, activity, and contribution reporting.
+1. **Complete frontend views:** add dashboard metrics, project selection and management, workload, activity, and contribution reporting.
+2. **Stabilize frontend integration:** add automated UI/API integration tests and handle API failure/recovery cases.
 3. **Design multi-user data model:** add reviewed project/user/membership relationships and migrations; plan the PostgreSQL transition.
 4. **Authentication and authorization:** add modern password hashing, safe session design, server-side RBAC and ownership checks, rate limits, secure browser/API defaults, and security event logging.
 5. **Security verification and operations:** add local security tests, dependency scans, documented backup/deployment practices, and review findings without treating passing tests as proof of security.

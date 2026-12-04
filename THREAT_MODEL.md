@@ -2,7 +2,7 @@
 
 ## Scope and trust boundaries
 
-The current scope includes a React browser application with mock task data and a local FastAPI task API backed by SQLite. The frontend is not connected to the API yet. The API has no authentication or authorization, so every caller who can reach it has the same full task access.
+The current scope includes a React browser application that loads and manages tasks through a local FastAPI task API backed by SQLite. The API has no authentication or authorization, so every caller who can reach it has the same full task access.
 
 The planned system will add authenticated browser-to-FastAPI requests and eventually a FastAPI-to-PostgreSQL boundary. The browser must be treated as untrusted; only the backend can make access-control decisions.
 

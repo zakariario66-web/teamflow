@@ -1,16 +1,16 @@
 # TeamFlow
 
-TeamFlow is a project-management application for university students and student teams. This repository contains a React/Vite frontend and a minimal FastAPI/SQLite task API. The frontend is not connected to the API yet.
+TeamFlow is a project-management application for university students and student teams. This repository contains a React/Vite frontend connected to a minimal FastAPI/SQLite task API.
 
 ## Current functionality
 
-- View sample tasks on a three-column Kanban board: To Do, In Progress, and Done.
+- View API-loaded tasks on a three-column Kanban board: To Do, In Progress, and Done.
 - Create, edit, and delete tasks.
 - Assign a task, add a description and deadline, and choose its priority and status.
 - Move tasks between columns using the status selector.
 - Use the board on narrow screens; columns stack on mobile.
 
-The frontend's task changes currently live only in React state and reset on reload. The sample tasks are local demo data; the separate backend stores tasks in a local SQLite database but has no users or project isolation.
+The frontend loads tasks from the API and sends create, edit, status, and delete operations to it. The API stores tasks in a local SQLite database, so tasks remain after a page refresh while the backend is running. There are no users or project isolation yet.
 
 ## Requirements
 
@@ -48,7 +48,19 @@ python -m pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` to explore the API. The frontend does not call it yet.
+Open `http://127.0.0.1:8000/docs` to explore the API.
+
+## Run frontend and backend together
+
+Run the backend in one terminal using the commands above. In a second terminal, from the repository root, run:
+
+```sh
+npm run dev
+```
+
+Open the Vite URL (normally `http://localhost:5173`). The frontend API client uses `http://127.0.0.1:8000` by default; override it in a frontend `.env.local` with `VITE_API_BASE_URL` if needed.
+
+To verify persistence, create a task in the UI and refresh the browser page. The task is reloaded from SQLite. The default database file is `backend/teamflow.db`.
 
 ## Project layout
 
@@ -56,6 +68,7 @@ Open `http://127.0.0.1:8000/docs` to explore the API. The frontend does not call
 - `src/components/TaskCard.jsx` displays a task and exposes task actions.
 - `src/components/TaskForm.jsx` validates and submits task edits.
 - `src/constants/taskOptions.js` centralizes supported statuses and priorities.
+- `src/api/tasks.js` centralizes the API base URL and task requests.
 - `src/App.css` and `src/index.css` contain application and global styles.
 
 ## Security status

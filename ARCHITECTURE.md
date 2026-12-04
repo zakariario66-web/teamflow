@@ -2,16 +2,16 @@
 
 ## Current implementation
 
-TeamFlow currently has a React/Vite client and a separate minimal FastAPI/SQLite task API. `src/main.jsx` mounts `App` into the root element. `App` still owns the frontend's in-memory task list and derives each Kanban column by filtering tasks by status; it does not call the API yet.
+TeamFlow currently has a React/Vite client and a separate minimal FastAPI/SQLite task API. `src/main.jsx` mounts `App` into the root element. `App` loads tasks from the API, keeps the current response in React state, and derives each Kanban column by filtering tasks by status.
 
 Task interactions flow through component props:
 
 1. `TaskForm` collects and trims task data, applies basic required-field validation, and calls `onSave`.
-2. `App` creates or updates the task in React state.
-3. `TaskCard` displays a task and calls parent callbacks for edits, deletes, or status changes.
-4. React rerenders the affected cards and columns from the updated state.
+2. `App` calls the task API for create/update and replaces the affected item with the server response after success.
+3. `TaskCard` calls parent callbacks for edits, deletes, or status changes; `App` sends the corresponding API request.
+4. React rerenders the board from server-confirmed state. On page load, `App` fetches the task list; refresh therefore restores persisted SQLite data.
 
-The backend exposes task CRUD endpoints and persists records in SQLite. The UI does not call those endpoints yet, so refreshing the frontend still restores its sample data.
+The API base URL is centralized in `src/api/tasks.js`, with a localhost default that can be overridden by `VITE_API_BASE_URL`. API errors are surfaced in the UI; failed initial loads show a retry option instead of an empty board.
 
 ## Current technology
 
@@ -20,12 +20,12 @@ The backend exposes task CRUD endpoints and persists records in SQLite. The UI d
 - Oxlint for linting.
 - CSS without a UI framework.
 - FastAPI, SQLAlchemy 2, and SQLite for the initial task-only backend.
-- No router, API client integration, authentication, authorization, or migrations are present. Pytest is used for backend API tests; no frontend test framework is set up.
+- No router, authentication, authorization, or migrations are present. The task API client is in `src/api/tasks.js`. Pytest is used for backend API tests; no frontend test framework is set up.
 
 ## Planned architecture
 
 ```text
-Browser (React; not connected yet)
+Browser (React; task API client)
     |
     | JSON API (local development)
     v
@@ -38,7 +38,7 @@ SQLite (local development) → PostgreSQL (planned)
 
 The browser should own presentation state only. The API must own authentication, authorization, input validation, and authoritative project/task state. Database access should be private to the backend and use least-privilege credentials from environment configuration.
 
-Before connecting the frontend or expanding the backend, settle the project/task API contract and review authentication/session design. Do not put database credentials or long-lived secrets in Vite environment variables; frontend build variables are visible to users.
+Before expanding the backend, settle the project/task API contract and review authentication/session design. Do not put database credentials or long-lived secrets in Vite environment variables; frontend build variables are visible to users.
 
 ## Design boundaries
 

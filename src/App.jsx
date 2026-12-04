@@ -1,88 +1,109 @@
-import { useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import NavItem from './components/NavItem';
 import TaskForm from './components/TaskForm';
 import TaskCard from './components/TaskCard';
 import { TASK_STATUSES } from './constants/taskOptions';
-
-const INITIAL_TASKS = [
-  {
-    id: 1,
-    title: 'Build login page',
-    description: '',
-    assignedTo: 'Member 4',
-    status: 'To Do',
-    priority: 'High',
-    dueDate: '',
-  },
-  {
-    id: 2,
-    title: 'Create database',
-    description: '',
-    assignedTo: 'Member 1',
-    status: 'In Progress',
-    priority: 'Medium',
-    dueDate: '',
-  },
-  {
-    id: 3,
-    title: 'Design dashboard',
-    description: '',
-    assignedTo: 'Member 5',
-    status: 'Done',
-    priority: 'Low',
-    dueDate: '',
-  },
-  {
-    id: 4,
-    title: 'Test authentication',
-    description: '',
-    assignedTo: 'Member 2',
-    status: 'To Do',
-    priority: 'Medium',
-    dueDate: '',
-  },
-];
+import {
+  createTask,
+  deleteTask,
+  listTasks,
+  updateTask,
+} from './api/tasks';
 
 function App() {
-  const [tasks, setTasks] = useState(INITIAL_TASKS);
+  const [tasks, setTasks] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [editingTask, setEditingTask] = useState(null);
   const [isCreatingTask, setIsCreatingTask] = useState(false);
-  const nextTaskId = useRef(INITIAL_TASKS.length + 1);
 
-  function saveTask(taskData) {
-    if (editingTask) {
-      setTasks((currentTasks) => currentTasks.map((task) => (
-        task.id === editingTask.id ? { ...task, ...taskData } : task
-      )));
-    } else {
-      setTasks((currentTasks) => [
-        ...currentTasks,
-        { ...taskData, id: nextTaskId.current++ },
-      ]);
-    }
+  useEffect(() => {
+    let isCurrentRequest = true;
 
-    setEditingTask(null);
-    setIsCreatingTask(false);
+    listTasks()
+      .then((loadedTasks) => {
+        if (isCurrentRequest) {
+          setTasks(loadedTasks);
+        }
+      })
+      .catch((error) => {
+        if (isCurrentRequest) {
+          setLoadError(error instanceof Error ? error.message : String(error));
+        }
+      })
+      .finally(() => {
+        if (isCurrentRequest) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isCurrentRequest = false;
+    };
+  }, [loadAttempt]);
+
+  function retryLoad() {
+    setLoadError('');
+    setIsLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
   }
 
-  function deleteTask(task) {
+  async function saveTask(taskData) {
+    setActionError('');
+
+    try {
+      if (editingTask) {
+        const savedTask = await updateTask(editingTask.id, taskData);
+        setTasks((currentTasks) => currentTasks.map((task) => (
+          task.id === editingTask.id ? savedTask : task
+        )));
+      } else {
+        const createdTask = await createTask(taskData);
+        setTasks((currentTasks) => [...currentTasks, createdTask]);
+      }
+
+      setEditingTask(null);
+      setIsCreatingTask(false);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  async function handleDeleteTask(task) {
     if (!window.confirm(`Delete "${task.title}"?`)) {
       return;
     }
 
-    setTasks((currentTasks) => currentTasks.filter((item) => item.id !== task.id));
+    setActionError('');
+
+    try {
+      await deleteTask(task.id);
+      setTasks((currentTasks) => currentTasks.filter((item) => item.id !== task.id));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : String(error));
+    }
   }
 
-  function updateTaskStatus(taskId, status) {
-    setTasks((currentTasks) => currentTasks.map((task) => (
-      task.id === taskId ? { ...task, status } : task
-    )));
+  async function updateTaskStatus(taskId, status) {
+    setActionError('');
+
+    try {
+      const updatedTask = await updateTask(taskId, { status });
+      setTasks((currentTasks) => currentTasks.map((task) => (
+        task.id === taskId ? updatedTask : task
+      )));
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : String(error));
+    }
   }
 
   function closeTaskForm() {
     setEditingTask(null);
     setIsCreatingTask(false);
+    setActionError('');
   }
 
   return (
@@ -106,7 +127,7 @@ function App() {
             <h1>My Tasks</h1>
             <p className="page-description">Plan work, track progress, and keep your team moving.</p>
           </div>
-          {!isCreatingTask && !editingTask && (
+          {!isLoading && !loadError && !isCreatingTask && !editingTask && (
             <button
               type="button"
               className="primary-button"
@@ -117,6 +138,19 @@ function App() {
           )}
         </header>
 
+        {actionError && <p role="alert">{actionError}</p>}
+
+        {isLoading && <p role="status">Loading tasks...</p>}
+
+        {!isLoading && loadError && (
+          <div role="alert">
+            <p>Could not load tasks: {loadError}</p>
+            <button type="button" onClick={retryLoad}>
+              Retry
+            </button>
+          </div>
+        )}
+
         {(isCreatingTask || editingTask) && (
           <TaskForm
             key={editingTask?.id ?? 'new-task'}
@@ -126,39 +160,41 @@ function App() {
           />
         )}
 
-        <div className="tasks-board" aria-label="Task board">
-          {TASK_STATUSES.map((status) => {
-            const columnTasks = tasks.filter((task) => task.status === status);
-            const columnId = `column-${status.toLowerCase().replace(/\s+/g, '-')}`;
+        {!isLoading && !loadError && (
+          <div className="tasks-board" aria-label="Task board">
+            {TASK_STATUSES.map((status) => {
+              const columnTasks = tasks.filter((task) => task.status === status);
+              const columnId = `column-${status.toLowerCase().replace(/\s+/g, '-')}`;
 
-            return (
-              <section className="task-column" key={status} aria-labelledby={columnId}>
-                <header className="column-heading">
-                  <h2 id={columnId}>{status}</h2>
-                  <span className="task-count" aria-label={`${columnTasks.length} tasks`}>
-                    {columnTasks.length}
-                  </span>
-                </header>
+              return (
+                <section className="task-column" key={status} aria-labelledby={columnId}>
+                  <header className="column-heading">
+                    <h2 id={columnId}>{status}</h2>
+                    <span className="task-count" aria-label={`${columnTasks.length} tasks`}>
+                      {columnTasks.length}
+                    </span>
+                  </header>
 
-                {columnTasks.length > 0 ? (
-                  <div className="column-cards">
-                    {columnTasks.map((task) => (
-                      <TaskCard
-                        key={task.id}
-                        task={task}
-                        onEdit={setEditingTask}
-                        onDelete={deleteTask}
-                        onStatusChange={updateTaskStatus}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="empty-column">No tasks here yet.</p>
-                )}
-              </section>
-            );
-          })}
-        </div>
+                  {columnTasks.length > 0 ? (
+                    <div className="column-cards">
+                      {columnTasks.map((task) => (
+                        <TaskCard
+                          key={task.id}
+                          task={task}
+                          onEdit={setEditingTask}
+                          onDelete={handleDeleteTask}
+                          onStatusChange={updateTaskStatus}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="empty-column">No tasks here yet.</p>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
       </main>
 
     </div>

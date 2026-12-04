@@ -12,6 +12,7 @@ Local checks have exercised the task-only backend. No authentication, authorizat
 | Temporary SQLite API smoke check | List/create/update/delete; invalid enum and null fields rejected; unknown IDs return 404 | Passed using a temporary database; the created test task and database file were removed. |
 | CORS preflight | Localhost origins on alternate ports are allowed; unrelated origins receive no allow-origin permission | Passed for `http://localhost:5174`; an unrelated origin was denied. |
 | `python -m pytest -q` in `backend/` | Exercise API CRUD, field validation, due-date normalization, missing IDs, and CORS | 7 passed. |
+| Browser-to-API persistence | Create a task in the UI, refresh, confirm it is reloaded from SQLite, and exercise edits/deletion | Manually verified with a temporary SQLite database; the temporary task and database were removed. |
 | Authentication/authorization security tests | Verify authentication, role enforcement, and cross-project isolation | Not run; there are no accounts, projects, or access-control checks yet. |
 | OWASP ZAP / Bandit / dependency scan | Run against local application/code and review findings | Not run. |
 

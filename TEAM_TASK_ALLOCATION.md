@@ -28,14 +28,14 @@ Update the status, evidence, next task, and blockers at each integration checkpo
 - **Completed work:**
   - Implemented the current Kanban task board and local create/edit/delete/status flows.
   - Added responsive layout, task form validation, and shared task status/priority values.
-  - Verified the local task interaction flow in a browser.
+  - Connected task loading and CRUD/status mutations to the FastAPI task API; verified persistence after a browser refresh.
 - **Next tasks and deliverables:**
   - Add dashboard, project selection/management, workload, activity, and contribution views.
   - Replace static sidebar labels with accessible navigation when view structure is agreed.
-  - Integrate the API client after Backend publishes a versioned contract.
-  - Add loading/error states for API operations and preserve existing task workflows.
+  - Expand automated UI/API integration coverage.
+  - Preserve the current workflows while adding dashboard and project views.
 - **Owned paths:** `src/**`, frontend-only package/config changes, and frontend assets. Coordinate any API contract edits with Backend and Documentation.
-- **Dependencies:** Product decisions for views; API contract and authentication/session decisions before connecting to the backend.
+- **Dependencies:** Product decisions for views; API contract and authentication/session decisions before adding multi-user functionality.
 - **Acceptance evidence:** Human review, responsive/accessibility checks, frontend tests, lint, and production build.
 
 ### 2. Backend Development
@@ -150,7 +150,7 @@ At each checkpoint, update this table and the detailed workstream sections above
 
 | Workstream | Human owner | Status | Evidence / next action | Blocker |
 | --- | --- | --- | --- | --- |
-| Frontend Development | TBD | In progress | Kanban task CRUD and status movement manually verified; next: integrate `/tasks` after agreeing API ownership. | Frontend still uses local state only. |
+| Frontend Development | TBD | In progress | Kanban CRUD is connected to `/tasks`; create/edit/status persistence after refresh verified. Next: dashboard/project views and UI integration tests. | Backend has no project APIs yet. |
 | Backend Development | TBD | In progress | Task CRUD API and temporary-database smoke checks complete; next: prepare reviewed service architecture before adding auth/projects. | No authentication or project scoping. |
 | Database Management | TBD | In progress | SQLite task table created; next: agree on migrations and multi-user schema. | No PostgreSQL setup or finalized project/user schema. |
 | Cybersecurity | TBD | In progress | Initial requirements documented; review unauthenticated API exposure and define controls before multi-user use. | No authentication, authorization, or rate limiting. |

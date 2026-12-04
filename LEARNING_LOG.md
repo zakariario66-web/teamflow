@@ -16,9 +16,9 @@ The original page could only display a fixed list. The board now lets a user cre
 
 ### User interaction and data flow
 
-When the user creates or edits a task, the browser validates required fields and calls the parent callback. `App` updates in-memory React state and React rerenders the board. When a user changes status, edits, or deletes a card, that card sends the event to `App`.
+When the user creates or edits a task, the browser validates required fields and calls the parent callback. `App` sends the request to FastAPI and updates React state only after a successful response. When a user changes status or deletes a card, that card sends the event to `App`, which makes the matching API request.
 
-The frontend does not yet send requests to the backend; its task edits remain in browser state and reset on refresh. The separate API stores its own task records in SQLite. The planned shared architecture is browser → FastAPI REST API → PostgreSQL; authentication and authorization must be designed before using shared or sensitive data.
+On initial load, `App` fetches tasks from the API. A loading state appears while the request is pending, and a failed request shows an error and retry control instead of an empty board. The API base URL is centralized in `src/api/tasks.js` and can be overridden with `VITE_API_BASE_URL`. SQLite persistence means a task remains after a page refresh while the local backend and database file are available.
 
 ### Security lessons
 
@@ -29,13 +29,13 @@ The frontend does not yet send requests to the backend; its task edits remain in
 
 ### How to verify it
 
-Run `npm run dev`, then create a task, change its status, edit it, and delete it. Confirm the card moves into the matching column and the counts update. Reload the page to observe that local changes reset. `npm run build` and `npm run lint` check compilation and linting, but not application security.
+Run the backend and `npm run dev`, then create a task, change its status, edit it, and delete it. Confirm the card moves into the matching column and the counts update. Refresh the browser to confirm the task is reloaded from SQLite. `npm run build` and `npm run lint` check compilation and linting, but not application security.
 
 ## Backend task API: validation, ORM, and CORS boundaries
 
 ### What problem this feature solves
 
-The separate FastAPI service provides a first persistent task API using SQLite. It is not connected to the React app yet; it gives the team a backend endpoint to inspect and test before frontend integration.
+The FastAPI service provides a first persistent task API using SQLite, and the React app now uses it for task loading and changes.
 
 ### How it works
 
@@ -47,7 +47,7 @@ The separate FastAPI service provides a first persistent task API using SQLite. 
 
 ### User interaction and data flow
 
-At present, a user or developer sends JSON to `GET`, `POST`, `PATCH`, or `DELETE /tasks`, for example with `curl` or the `/docs` page. The API validates the request, updates SQLite through SQLAlchemy, and returns a JSON task response. The React app continues to use its own in-memory mock tasks; it does not yet send these requests.
+The React app sends JSON to `GET`, `POST`, `PATCH`, and `DELETE /tasks`. The API validates the request, updates SQLite through SQLAlchemy, and returns a JSON task response; React then reflects the server response. The same endpoints can also be explored with `curl` or the `/docs` page.
 
 ### Security lessons
 
@@ -59,5 +59,5 @@ At present, a user or developer sends JSON to `GET`, `POST`, `PATCH`, or `DELETE
 
 ### How to verify it
 
-From `backend/`, create and activate a virtual environment, install `requirements.txt`, and run `uvicorn app.main:app --reload`. Use `http://127.0.0.1:8000/docs` or the curl examples in `backend/README.md`. The local smoke check covered CRUD, invalid data, missing IDs, and CORS; it was not a security assessment.
+From `backend/`, create and activate a virtual environment, install `requirements.txt`, and run `uvicorn app.main:app --reload`. In a second terminal at the repository root, run `npm run dev`. Use the UI and refresh after creating a task, or explore `http://127.0.0.1:8000/docs`. The local smoke check covered CRUD, invalid data, missing IDs, and CORS; browser persistence was verified with temporary SQLite data. These checks are not a security assessment.
 

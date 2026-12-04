@@ -59,5 +59,5 @@ Authentication routes (registration, login, logout, and password reset) require 
 
 ## Future security requirements
 
-For future project-scoped endpoints, verify membership and roles for every resolved resource to prevent IDOR. Add authentication before connecting the frontend to this API for shared use. The current unauthenticated task endpoints are for local development only and are not suitable for deployment.
+For future project-scoped endpoints, verify membership and roles for every resolved resource to prevent IDOR. Add authentication before using the frontend/API together with shared or sensitive data. The current unauthenticated task endpoints are for local development only and are not suitable for deployment.
 
