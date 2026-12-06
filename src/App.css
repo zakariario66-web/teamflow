@@ -16,11 +16,17 @@
   font-size: 1.35rem;
 }
 
-.sidebar nav p {
+.sidebar nav p,
+.sidebar nav a {
+  display: block;
   padding: 12px;
   margin-bottom: 8px;
   border-radius: 8px;
   color: #b8c1d1;
+}
+
+.sidebar nav a {
+  text-decoration: none;
 }
 
 .main-content {
@@ -307,6 +313,49 @@
   text-align: center;
 }
 
+.workload-list {
+  display: grid;
+  gap: 12px;
+}
+
+.workload-member-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workload-member-heading h2 {
+  color: #172033;
+  font-size: 1rem;
+}
+
+.workload-bar-track {
+  height: 12px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8edf5;
+}
+
+.workload-bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #635bff;
+}
+
+.workload-bar-fill.is-high-load {
+  background: #b91c1c;
+}
+
+.workload-empty-state {
+  padding: 22px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #64748b;
+}
+
 @media (max-width: 900px) {
   .tasks-board {
     grid-template-columns: 1fr;
@@ -333,7 +382,8 @@
     gap: 4px;
   }
 
-  .sidebar nav p {
+  .sidebar nav p,
+  .sidebar nav a {
     margin: 0;
     padding: 8px;
     font-size: 0.88rem;

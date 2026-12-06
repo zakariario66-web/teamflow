@@ -186,8 +186,8 @@ function App() {
         <h2>TeamFlow</h2>
         <nav>
           <NavItem label="Dashboard" active={false} />
-          <NavItem label="My Tasks" active={true} />
-          <NavItem label="Team Workload" active={false} />
+          <NavItem label="My Tasks" active={true} to="/" />
+          <NavItem label="Team Workload" active={false} to="/workload" />
           <NavItem label="Reports" active={false} />
           <NavItem label="Settings" active={false} />
         </nav>
