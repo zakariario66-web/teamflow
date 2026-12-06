@@ -6,6 +6,7 @@ import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
 import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import AuthPage from './components/AuthPage.jsx'
+import ReportPage from './components/ReportPage.jsx'
 import WorkloadPage from './components/WorkloadPage.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -18,6 +19,7 @@ createRoot(document.getElementById('root')).render(
           <Route element={<ProtectedRoute />}>
             <Route path="/" element={<App />} />
             <Route path="/workload" element={<WorkloadPage />} />
+            <Route path="/reports" element={<ReportPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

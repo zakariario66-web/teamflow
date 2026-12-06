@@ -83,7 +83,7 @@ function WorkloadPage() {
           <NavItem label="Dashboard" active={false} />
           <NavItem label="My Tasks" active={false} to="/" />
           <NavItem label="Team Workload" active={true} to="/workload" />
-          <NavItem label="Reports" active={false} />
+          <NavItem label="Reports" active={false} to="/reports" />
           <NavItem label="Settings" active={false} />
         </nav>
       </aside>
