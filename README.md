@@ -1,6 +1,6 @@
 # TeamFlow
 
-TeamFlow is a project-management application for university students and student teams. This repository contains a React/Vite frontend connected to a minimal FastAPI/SQLite task API.
+TeamFlow is a project-management application for university students and student teams. This repository contains a React/Vite frontend connected to a FastAPI/SQLite API with basic account authentication.
 
 ## Current functionality
 
@@ -9,8 +9,9 @@ TeamFlow is a project-management application for university students and student
 - Assign a task, add a description and deadline, and choose its priority and status.
 - Move tasks between columns using the status selector.
 - Use the board on narrow screens; columns stack on mobile.
+- Register, sign in, and log out; task API requests use a short-lived bearer token.
 
-The frontend loads tasks from the API and sends create, edit, status, and delete operations to it. The API stores tasks in a local SQLite database, so tasks remain after a page refresh while the backend is running. There are no users or project isolation yet.
+The frontend loads tasks from the API and sends create, edit, status, and delete operations to it. The API stores users and tasks in a local SQLite database. Authentication is implemented, but tasks are not scoped to users: every authenticated account can access the same task collection. There are no roles or project membership checks yet.
 
 ## Requirements
 
@@ -34,7 +35,24 @@ npm run lint
 npm run build
 ```
 
-The backend has Pytest API tests; the frontend does not have an automated test suite yet. See [backend/README.md](./backend/README.md) for the backend test command.
+## Run tests
+
+Run the frontend component tests from the project root:
+
+```sh
+npm test
+```
+
+Run the backend API and planning tests from the project root after creating the backend virtual environment and installing the backend and test dependencies:
+
+```sh
+cd backend
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q
+```
+
+The backend tests use an in-memory SQLite database and do not write to the development database. See [backend/README.md](./backend/README.md) for backend setup details.
 
 ## Run the backend
 
@@ -45,10 +63,11 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+export TEAMFLOW_JWT_SECRET="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` to explore the API.
+Keep the same secret in the backend shell across restarts; changing it invalidates issued tokens. Open `http://127.0.0.1:8000/docs` to explore the API.
 
 ## Run frontend and backend together
 
@@ -73,7 +92,7 @@ To verify persistence, create a task in the UI and refresh the browser page. The
 
 ## Security status
 
-This is not a secure multi-user application. The local task API has no login or authorization; anyone who can reach the server can access its tasks. Do not expose it to untrusted networks or put private team data in it. React renders task values as text; keep that behavior and do not render user content with raw HTML. API validation is present for task fields, but authorization and production security controls are not.
+This is not a production-ready multi-user application. Argon2id password hashes and signed, expiring JWTs protect API access from anonymous callers, but all signed-in users share all tasks. The frontend stores its bearer token in `localStorage`, so an XSS bug could expose it; keep user text safely rendered and do not add raw HTML rendering. There is no rate limiting, email verification, password reset, role-based access, or production secret management. Keep the API local and do not use sensitive data.
 
 See [SECURITY.md](./SECURITY.md), [THREAT_MODEL.md](./THREAT_MODEL.md), and [SECURITY_TESTS.md](./SECURITY_TESTS.md) for the current security scope and planned controls.
 

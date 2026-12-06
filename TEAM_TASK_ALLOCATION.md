@@ -50,12 +50,13 @@ Update the status, evidence, next task, and blockers at each integration checkpo
 - **Tasks and deliverables:**
   - Establish the backend app and local development configuration.
   - Implement project/task endpoints and service logic.
-  - Implement registration, login, logout, reset, and session behavior only after the security design is reviewed.
+  - Maintain registration/login/JWT behavior; add password recovery and revocation only after a security design review.
   - Add server-side membership/role checks for every protected project/task operation.
 - **Completed work:**
   - Added FastAPI `GET`, `POST`, `PATCH`, and `DELETE /tasks` endpoints backed by SQLAlchemy and SQLite.
   - Added task request validation, local CORS, and backend setup/API documentation.
-  - Seven Pytest API tests and a temporary-database smoke check pass for CRUD, invalid input, not-found behavior, and CORS.
+  - Added Argon2id registration/login and JWT authentication on all task endpoints.
+  - Twenty-four Pytest API/auth tests pass for password storage, login, protected task methods, invalid data, and CORS.
 - **Owned paths:** `backend/app/main.py`, `backend/app/schemas.py`, `backend/requirements.txt`, and backend configuration/docs. The Database owner owns `backend/app/database.py`, ORM model definitions, and migrations; coordinate interface changes before editing those paths.
 - **Dependencies:** API contract agreed with Frontend and Documentation; schema/migration decisions from Database; security requirements and review from Cybersecurity.
 - **Acceptance evidence:** OpenAPI output, API tests, authorization tests, reviewed error behavior, and a working local integration with the database.
@@ -74,7 +75,7 @@ Update the status, evidence, next task, and blockers at each integration checkpo
   - Define least-privilege database access and backup/restore expectations.
   - Test migrations against a disposable local database before integration.
 - **Completed work:**
-  - Added the initial SQLite `tasks` table with status/priority constraints and created-at/updated-at timestamps.
+  - Added SQLite `users` and `tasks` tables; the user table stores only an Argon2id password hash.
 - **Owned paths:** `backend/app/database.py`, `backend/app/models.py`, `backend/migrations/**`, and database-specific scripts/configuration. Backend must consume the agreed models and request schema; changes to model contracts require Database owner review.
 - **Dependencies:** Agreed product relationships and API requirements; coordination with Backend; security review of access and retention decisions.
 - **Acceptance evidence:** Clean database setup from documented instructions, migration up/down or rollback strategy, constraint tests, and verified test data isolation.
@@ -82,16 +83,17 @@ Update the status, evidence, next task, and blockers at each integration checkpo
 ### 4. Cybersecurity
 
 - **Human owner:** TBD — assign a human owner.
-- **Progress:** In progress (requirements and threat-model documentation started; application controls are not yet implemented).
+- **Progress:** In progress (basic authentication controls are implemented; authorization and production hardening remain).
 - **Responsibilities:**
   - Own threat analysis, security requirements, abuse-case review, and security sign-off recommendations.
   - Review authentication, session, RBAC, IDOR, input-handling, CORS, CSRF, rate-limiting, logging, and secret-management designs.
   - Work with Backend and Database owners to make security controls server-side and testable.
   - Report residual risks honestly; do not describe the application as secure solely because a scan passes.
 - **Completed work:**
-  - Initial threat model and security overview document the current client-only limits and future requirements.
+  - Documented JWT/localStorage tradeoffs, shared-task residual risk, and server-side token verification.
+  - Added tests for missing, garbage, and expired JWT rejection.
 - **Tasks and deliverables:**
-  - Review the authentication/session design before implementation.
+  - Review the basic authentication implementation and document residual risks.
   - Define authorization rules by role and resource.
   - Review secrets handling, security headers, CORS, rate limits, audit events, and database privilege.
   - Define security test cases with Testing; review findings and remediation.
@@ -128,7 +130,7 @@ Update the status, evidence, next task, and blockers at each integration checkpo
 3. **Finalize data model.** Database owns schema and migrations; Backend verifies service requirements; Cybersecurity reviews privacy, authorization-relevant relationships, and retention.
 4. **Build a vertical slice.** Backend and Database implement one project/task flow with server-side authorization; Testing adds API and database tests; Frontend integrates only against the agreed contract.
 5. **Add remaining frontend and backend features.** Deliver dashboard, project, workload, and reporting flows with API support and automated tests.
-6. **Implement security controls.** Backend implements reviewed authentication/session and RBAC design; Database applies least privilege; Cybersecurity reviews; Testing verifies controls.
+6. **Harden security and add authorization.** Review the implemented localStorage/JWT tradeoffs; add project ownership/RBAC, rate limits, recovery, and a production token strategy; Testing verifies controls.
 7. **Stabilize and prepare release.** Run full tests and local scans, resolve findings, verify setup/backup instructions, and obtain human review and release approval.
 
 Do not begin parallel edits to the same owned paths without agreeing who has final responsibility for the change. API/schema contract changes require agreement from Frontend, Backend, Database, and Testing; security-sensitive changes also require Cybersecurity review.
@@ -139,8 +141,8 @@ Do not begin parallel edits to the same owned paths without agreeing who has fin
 | --- | --- | --- |
 | **I0 — Ownership and scope** | All five owners | Human owners assigned; MVP, roles, statuses, and progress tracking agreed. |
 | **I1 — Contracts and threat review** | Frontend, Backend, Database, Cybersecurity, Testing | API and schema draft reviewed; trust boundaries and security requirements recorded; no unresolved contract conflicts. |
-| **I2 — First vertical slice** | Frontend, Backend, Database, Testing | A task can be created/listed through the API and persisted in the test database; request validation and integration tests pass. Keep the unauthenticated service local-only until the security gate. |
-| **I3 — Security gate** | Backend, Database, Cybersecurity, Testing | Authentication/session and role rules reviewed; access-control and security test results recorded; residual risks documented. |
+| **I2 — First vertical slice** | Frontend, Backend, Database, Testing | A registered user can log in, send a bearer token, and create/list tasks in the test database; missing/invalid-token rejection tests pass. |
+| **I3 — Security gate** | Backend, Database, Cybersecurity, Testing | Basic authentication and residual risks reviewed; project ownership/role rules designed before shared multi-user use; security test results recorded. |
 | **I4 — Feature integration** | All five owners | Dashboard/projects/workload/report views use agreed contracts; responsive and error/empty states verified; regression suite passes. |
 | **I5 — Release readiness** | All five owners | Build, lint, automated tests, security checks, setup docs, backup plan, and human release approval are complete. |
 
@@ -150,9 +152,9 @@ At each checkpoint, update this table and the detailed workstream sections above
 
 | Workstream | Human owner | Status | Evidence / next action | Blocker |
 | --- | --- | --- | --- | --- |
-| Frontend Development | TBD | In progress | Kanban CRUD is connected to `/tasks`; create/edit/status persistence after refresh verified. Next: dashboard/project views and UI integration tests. | Backend has no project APIs yet. |
-| Backend Development | TBD | In progress | Task CRUD API and temporary-database smoke checks complete; next: prepare reviewed service architecture before adding auth/projects. | No authentication or project scoping. |
-| Database Management | TBD | In progress | SQLite task table created; next: agree on migrations and multi-user schema. | No PostgreSQL setup or finalized project/user schema. |
-| Cybersecurity | TBD | In progress | Initial requirements documented; review unauthenticated API exposure and define controls before multi-user use. | No authentication, authorization, or rate limiting. |
+| Frontend Development | TBD | In progress | Task CRUD and login/register/logout flow implemented; verify browser flows and expand dashboard/project views. | Backend has no project APIs yet. |
+| Backend Development | TBD | In progress | Task API protected with signed JWTs; registration/login and 24 backend tests in place. Next: project scoping and account lifecycle. | No project ownership, rate limiting, or recovery. |
+| Database Management | TBD | In progress | SQLite users/tasks tables added; next: agree on migrations and multi-user schema. | No PostgreSQL setup or project/user relationships. |
+| Cybersecurity | TBD | In progress | Argon2id/JWT checks tested; review localStorage exposure and anonymous task rejection. | No per-user authorization, rate limiting, or token revocation. |
 | Testing, Integration and Documentation | TBD | In progress | Backend API tests and baseline build/lint/browser checks recorded; next: frontend tests and CI. | No frontend test suite or CI configuration. |
 

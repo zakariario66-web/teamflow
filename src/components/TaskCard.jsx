@@ -1,8 +1,28 @@
+import { useDraggable } from '@dnd-kit/core';
 import { TASK_STATUSES } from '../constants/taskOptions';
 
 function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
+  const {
+    attributes,
+    isDragging,
+    listeners,
+    setActivatorNodeRef,
+    setNodeRef,
+    transform,
+  } = useDraggable({
+    id: `task-${task.id}`,
+    data: { taskId: task.id },
+  });
+  const style = transform
+    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` }
+    : undefined;
+
   return (
-    <article className="task-card">
+    <article
+      ref={setNodeRef}
+      className={`task-card${isDragging ? ' is-dragging' : ''}`}
+      style={style}
+    >
       <div className="task-card-heading">
         <h3>{task.title}</h3>
         <span className={`priority-badge priority-${task.priority.toLowerCase()}`}>
@@ -30,6 +50,16 @@ function TaskCard({ task, onEdit, onDelete, onStatusChange }) {
         </select>
       </label>
       <div className="task-actions">
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          className="secondary-button"
+          aria-label={`Drag ${task.title}`}
+          {...attributes}
+          {...listeners}
+        >
+          Drag
+        </button>
         <button type="button" className="secondary-button" onClick={() => onEdit(task)}>
           Edit
         </button>

@@ -2,7 +2,7 @@
 
 ## Current implementation
 
-TeamFlow currently has a React/Vite client and a separate minimal FastAPI/SQLite task API. `src/main.jsx` mounts `App` into the root element. `App` loads tasks from the API, keeps the current response in React state, and derives each Kanban column by filtering tasks by status.
+TeamFlow currently has a React/Vite client and a FastAPI/SQLite API. `src/main.jsx` mounts React Router and the auth provider; the board route is protected. `App` loads tasks from the API, keeps the current response in React state, and derives each Kanban column by filtering tasks by status.
 
 Task interactions flow through component props:
 
@@ -11,7 +11,7 @@ Task interactions flow through component props:
 3. `TaskCard` calls parent callbacks for edits, deletes, or status changes; `App` sends the corresponding API request.
 4. React rerenders the board from server-confirmed state. On page load, `App` fetches the task list; refresh therefore restores persisted SQLite data.
 
-The API base URL is centralized in `src/api/tasks.js`, with a localhost default that can be overridden by `VITE_API_BASE_URL`. API errors are surfaced in the UI; failed initial loads show a retry option instead of an empty board.
+The API base URL is centralized in `src/api/tasks.js`, with a localhost default that can be overridden by `VITE_API_BASE_URL`. The auth provider stores the JWT in localStorage; the API client attaches it as a bearer token to each task request. A task API `401` clears auth state and redirects to login. API errors are surfaced in the UI; failed initial loads show a retry option instead of an empty board.
 
 ## Current technology
 
@@ -19,31 +19,38 @@ The API base URL is centralized in `src/api/tasks.js`, with a localhost default 
 - Vite development server and production bundler.
 - Oxlint for linting.
 - CSS without a UI framework.
-- FastAPI, SQLAlchemy 2, and SQLite for the initial task-only backend.
-- No router, authentication, authorization, or migrations are present. The task API client is in `src/api/tasks.js`. Pytest is used for backend API tests; no frontend test framework is set up.
+- FastAPI, SQLAlchemy 2, and SQLite for the local user/task backend.
+- OpenAI Python SDK is used server-side for optional brief-to-plan generation; the API validates model output with Pydantic and does not persist generated plans.
+- React Router handles `/login`, `/register`, and the protected `/` board route. Pytest is used for backend API tests; no frontend test framework is set up.
 
 ## Planned architecture
 
 ```text
-Browser (React; task API client)
+Browser (React Router; localStorage bearer token)
     |
     | JSON API (local development)
     v
-FastAPI application (task endpoints; no authentication yet)
+FastAPI application (Argon2id registration; signed JWT login; protected task endpoints)
     |
     | SQLAlchemy
     v
 SQLite (local development) → PostgreSQL (planned)
+
+Authenticated plan request → FastAPI → OpenAI (brief only)
+                          → Pydantic validation → local assignment scoring → API response
 ```
 
-The browser should own presentation state only. The API must own authentication, authorization, input validation, and authoritative project/task state. Database access should be private to the backend and use least-privilege credentials from environment configuration.
+The browser owns presentation state only. The API validates identity tokens and task input; database access remains private to the backend. The current task collection is global to all authenticated users, so project ownership and per-user authorization are still required before shared use.
 
-Before expanding the backend, settle the project/task API contract and review authentication/session design. Do not put database credentials or long-lived secrets in Vite environment variables; frontend build variables are visible to users.
+The JWT signing key is supplied to the backend through `TEAMFLOW_JWT_SECRET`; it must never be placed in a Vite environment variable because frontend build variables are visible to users. The localStorage token choice is a development-stage XSS risk.
+
+Plan generation reads `OPENAI_API_KEY` from the backend environment. The brief is sent to OpenAI; roster details are only used by the local assignment algorithm. The endpoint treats `project_id` as a reference only and returns invalid provider output for manual review instead of persisting it.
 
 ## Design boundaries
 
 - Task statuses and priorities are shared through `src/constants/taskOptions.js` to keep form choices and board columns consistent.
 - Task titles, descriptions, and assignees are rendered as ordinary React text. Do not introduce raw HTML rendering for user-controlled text.
 - Local task state is temporary and is not an authorization boundary.
-- Future backend endpoints must derive the acting user from verified credentials and check project membership/role for every protected resource operation.
+- The backend verifies JWT signature, fixed algorithm, expiry, issuer, and user existence on every protected task request.
+- Future backend endpoints must also check project membership/role for every protected resource operation.
 

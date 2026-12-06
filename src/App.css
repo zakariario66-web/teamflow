@@ -38,6 +38,13 @@
   margin-bottom: 28px;
 }
 
+.header-actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .page-header h1 {
   color: #172033;
 }
@@ -68,6 +75,11 @@
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   background: #edf0f6;
+}
+
+.task-column.is-drag-over {
+  outline: 2px dashed #635bff;
+  outline-offset: 2px;
 }
 
 .column-heading {
@@ -108,6 +120,10 @@
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 2px 8px rgb(23 32 51 / 5%);
+}
+
+.task-card.is-dragging {
+  opacity: 0.45;
 }
 
 .task-card-heading {

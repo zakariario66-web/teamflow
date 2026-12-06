@@ -2,9 +2,16 @@
 
 ## Current SQLite slice
 
-The first backend slice implements one SQLAlchemy `tasks` table in SQLite. The default local database file is `backend/teamflow.db` when Uvicorn is launched from `backend/`. Set `TEAMFLOW_DATABASE_URL` to override the SQLite file path.
+The current backend implements SQLAlchemy `users` and `tasks` tables in SQLite. The default local database file is `backend/teamflow.db` when Uvicorn is launched from `backend/`. Set `TEAMFLOW_DATABASE_URL` to override the SQLite file path.
 
-Implemented columns:
+Implemented `users` columns:
+
+- `id` — integer primary key.
+- `name` — required, up to 80 characters.
+- `email` — required, normalized to lowercase, unique, up to 254 characters.
+- `password_hash` — required Argon2id hash; plaintext passwords are never stored or returned.
+
+Implemented `tasks` columns:
 
 - `id` — integer primary key.
 - `title` — required, up to 120 characters.
@@ -15,9 +22,11 @@ Implemented columns:
 - `due_date` — nullable date; exposed as `dueDate` in API JSON.
 - `created_at`, `updated_at` — UTC timestamps managed by SQLAlchemy.
 
-Tables are created on application startup with SQLAlchemy metadata. Formal migrations are not set up yet. This initial table is deliberately standalone: it has no `project_id`, user foreign key, or assignee foreign key because project and user tables do not exist in this slice.
+Tables are created on application startup with SQLAlchemy metadata. Formal migrations are not set up yet. The task table remains standalone: it has no `project_id`, owner foreign key, or assignee foreign key. Authentication identifies a caller, but tasks are not yet isolated by user.
 
 SQLite is for local development only. PostgreSQL remains the planned persistent database for the later multi-user architecture.
+
+AI-generated plans are currently transient API responses. The `/projects/{project_id}/generate-plan` route does not create project/task records or change this schema; the path ID is not a foreign key and is not checked against a projects table.
 
 ## Planned entities
 
@@ -25,11 +34,8 @@ The following entities describe a future relational model and have **not** been 
 
 ### `users`
 
-- `id` — primary key (UUID recommended).
-- `email` — required, unique, normalized.
-- `display_name` — required, length-limited.
-- `password_hash` — password hash only; never store the plaintext password.
-- `created_at`, `updated_at`.
+- Extend the implemented table with reviewed account lifecycle fields such as `created_at` and `updated_at`.
+- Decide whether to retain integer IDs or migrate to UUIDs before production.
 
 ### `projects`
 
